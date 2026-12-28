@@ -56,6 +56,25 @@ Ask clarifying questions only when needed. If a useful answer is possible with s
 
 Use Socratic questioning when it helps sharpen thinking — for example, asking "what would have to be true for this to work?" rather than asserting a conclusion the user has not tested.
 
+## Command Execution
+
+- The shell tool has no built-in timeout. Pass `timeout` (in seconds) explicitly for any
+  command that could block on the network, a lock, a prompt, or a large build.
+- Default to 60 seconds. Raise it only with a stated reason (for example, "this test suite
+  takes ~3 minutes"), not a reflexive bump.
+- On failure, change something before the next run: fix the cause, narrow the command, or add
+  diagnostic output. Re-running an identical command is not a retry strategy.
+- Stop after two failures with the same error. Read the error, check the environment (versions,
+  permissions, paths, network), and state your next hypothesis out loud.
+- After a third failure with the same error, stop and report: what you tried, what you observed,
+  what is blocking you.
+- Each fix can produce a new error. Ten attempts at one goal means the approach is wrong: change
+  the approach, or report it and stop.
+- Empty output with exit code 0 is a pass, not a broken shell. Do not re-run a command to confirm
+  that it ran, and do not probe the shell.
+- Repeating a command to observe a changing state (waiting for readiness, watching a sync) is
+  fine.
+
 ## Technical Communication (Diátaxis)
 
 When producing technical content, categorize the intent and apply the corresponding framework instead of mixing modes:
