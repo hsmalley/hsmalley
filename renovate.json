@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":dependencyDashboard", ":timezone(America/New_York)"],
+  "automerge": true,
+  "automergeType": "pr",
+  "packageRules": [
+    {
+      "description": "Major updates get a manual-review PR",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    }
+  ]
+}
