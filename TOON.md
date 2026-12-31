@@ -1,7 +1,7 @@
 # TOON (Token-Oriented Object Notation)
 
-Use this document with `AGENTS.md`. When you write TOON, target spec v4.4
-(<https://github.com/toon-format/spec>).
+Target spec v4.4 (<https://github.com/toon-format/spec>). TOON encodes
+the JSON data model in fewer tokens than JSON.
 
 ## Policy
 
@@ -18,8 +18,9 @@ prompts. JSON syntax costs tokens that no human reads.
 
 ## Validate
 
-Use a strict decode to lint the file. Run one of these commands before you
-commit or send a file. Both commands target spec v4.4:
+Strict decoding is the lint. Run one of these commands before you commit
+or send a file. Both commands implement spec v4.4 and default to strict
+mode:
 
 ```bash
 uvx --from toon-format python -c \
@@ -28,29 +29,30 @@ uvx --from toon-format python -c \
 npx @toon-format/cli file.toon > /dev/null && echo valid  # needs Node 24+
 ```
 
-Correct the line that the error names. Do not use non-strict mode to pass
-an invalid file.
+Correct the line that the error names. Do not use non-strict mode to
+pass an invalid file.
 
 ## Write
 
 - Generate `[N]` with an encoder. Do not count rows by hand.
 - When you prompt a model to output TOON, show one tabular example.
-- To format the file, decode it and re-encode it with the same commands.
-  Then compare the two files with `diff`.
+- To check the canonical form, decode the file, encode it again, and
+  compare the two files with `diff`. Strict decoding catches syntax
+  errors, not non-canonical output such as trailing spaces, `key[0]:`,
+  or `1.5000`.
 
 ## Traps
 
-- Use only libraries that state spec v4.4. `toonpy` (PyPI: `toontools`) and
-  `toon-parser` are v3.0-era or older. Current decoders accept their
-  output, but the decoded data differs. Key folding turns
-  `cfg.server.host: x` into one literal dotted key instead of nested keys.
-  In TOON, a dot in a key has no structural meaning.
-- `toonkit2` is a different format ("Typed Object Oriented Notation") that
-  reuses the name TOON.
-- Float64-based decoders silently corrupt integers above 2^53. The
-  JavaScript reference decoder uses float64. Python `toon_format` keeps
-  exact integers. Quote integers above 2^53 that must stay exact. A quoted
-  value decodes as a string.
-- Strict decode catches decode errors. It does not catch non-canonical
-  encoder output. Examples: trailing spaces, a trailing newline, `key[0]:`,
-  and `1.5000`. To check the canonical form, use the format step in Write.
+- Use only libraries that state spec v4. `toonpy` (PyPI: `toontools`) and
+  `toon-parser` (npm) target spec v3.0 or earlier. A v3 encoder may fold
+  nested keys into a dotted path: `{cfg: {server: {host: "x"}}}` becomes
+  `cfg.server.host: x`. Spec v4 removed key folding, so a current decoder
+  reads that line as one literal key, `cfg.server.host`. A dot has no
+  structural meaning in TOON v4.
+- `toonkit2` is a different format, "Typed Object Oriented Notation", that
+  reuses the TOON name.
+- Decoders built on JavaScript numbers (float64) silently corrupt
+  integers above 2^53. The JavaScript CLI turns `9007199254740993` into
+  `9007199254740992`. Python `toon_format` keeps exact integers. Quote
+  integers above 2^53 that must stay exact. A quoted value decodes as a
+  string.
